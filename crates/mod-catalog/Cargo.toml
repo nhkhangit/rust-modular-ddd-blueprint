@@ -1,0 +1,11 @@
+[package]
+name = "mod-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+shared-kernel = { path = "../shared-kernel" }
+tokio = { workspace = true, features = ["sync"] }
