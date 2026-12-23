@@ -28,6 +28,8 @@ flowchart TB
     Root --> SK
 ```
 
+The `catalog` feature controls which code ships in the binary. Moving that module into a separate service also changes how calls fail and how releases roll out. Explore that decision in the [modular monolith and service extraction case study (Vietnamese)](https://arch.geometal.store/blueprints/modular-monolith-ddd-strangler-fig-vs-service-mesh).
+
 ## Plug-and-Play Verification Matrix
 
 Any bounded context can be disabled at compile time without breaking the composition root:
