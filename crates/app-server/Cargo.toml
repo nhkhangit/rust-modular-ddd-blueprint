@@ -10,6 +10,7 @@ catalog = ["dep:mod-catalog"]
 
 [dependencies]
 axum.workspace = true
+prometheus = { version = "0.14", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 shared-kernel = { path = "../shared-kernel" }

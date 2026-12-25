@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -37,4 +40,24 @@ jobs:
       - name: Verify plug-and-play compilation (--no-default-features)
         run: |
           cargo check -p app-server --no-default-features
-          cargo check -p app-server --no-default-features --features catalog
+          cargo check --locked -p app-server --no-default-features --features catalog
+
+      - name: Install verified k6 and measure local lookups
+        env:
+          K6_SHA256: 84d26fc1f7bc03e02f2e016b3b1b20c032e05dfe461fca82de4e3a6ebe72ddbd
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/k6.tar.gz" https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz
+          echo "$K6_SHA256  $RUNNER_TEMP/k6.tar.gz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/k6.tar.gz" -C "$RUNNER_TEMP" --strip-components=1 k6-v1.3.0-linux-amd64/k6
+          export PATH="$RUNNER_TEMP:$PATH"
+          python3 bench/run.py --quick --out smoke.json
+          python3 bench/cutover.py --out cutover.json
+          docker build -t catalog:ci .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-checks
+          path: |
+            smoke.json
+            cutover.json
+          if-no-files-found: error

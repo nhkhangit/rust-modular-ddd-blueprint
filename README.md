@@ -7,6 +7,10 @@ A clean, zero-secret reference architecture demonstrating **Plug-and-Play Modula
 
 ---
 
+## Can the catalog stay in the monolith?
+
+A local [paired k6 experiment and read cutover](bench/README.md) compares lookup speed, CPU and memory for 10,000 articles. Rehearse how to block promotion of a stale reader, roll back on a process failure and rebuild the missing copy.
+
 ## Bounded Context Architecture
 
 ```mermaid
@@ -50,6 +54,7 @@ cargo check -p app-server --no-default-features --features catalog
 | Method | Path | Purpose |
 | :---: | :--- | :--- |
 | `GET` | `/health` | Returns server status and count of enabled bounded contexts |
+| `GET` | `/metrics` | Prometheus counters and duration histograms by route template |
 | `GET` | `/modules` | Lists active module descriptors |
 | `GET` | `/api/v1/catalog/articles` | Lists seeded architecture blueprints |
 | `GET` | `/api/v1/catalog/articles/:slug` | Fetches a blueprint by slug |

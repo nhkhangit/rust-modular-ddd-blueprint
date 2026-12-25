@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-25T12:01:08+00:00",
+  "platform": "two release Axum processes on Linux loopback",
+  "snapshot_copied": 200,
+  "promotion_blocked_while_stale": true,
+  "delta_copied": 20,
+  "canary_reads_of_200": 20,
+  "promoted_reads": 220,
+  "fallbacks": 1,
+  "kill_to_first_success_ms": 2.336,
+  "reads_checked_after_rollback": 221,
+  "new_rows_rebuilt": 221,
+  "mismatches": 0
+}

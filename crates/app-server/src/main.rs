@@ -1,5 +1,7 @@
 //! Composition Root wiring independent Modular DDD crates via Cargo feature flags.
 
+mod metrics;
+
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Serialize;
@@ -42,16 +44,23 @@ pub fn build_app() -> Router {
         app = app.nest("/api/v1/catalog", mod_catalog::interfaces::http::router());
     }
 
-    app
+    app.layer(axum::middleware::from_fn(metrics::record))
+        .route("/metrics", get(metrics::scrape))
 }
 
 #[tokio::main]
 async fn main() {
-    let addr = SocketAddr::from(([0, 0, 0, 0], 8890));
+    let addr: SocketAddr = std::env::var("APP_BIND")
+        .unwrap_or_else(|_| "0.0.0.0:8890".to_owned())
+        .parse()
+        .expect("APP_BIND must be an IP address and port");
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("bind app-server port");
-    println!("app-server listening on http://{addr}");
+    println!(
+        "app-server listening on http://{}",
+        listener.local_addr().expect("bound address")
+    );
     axum::serve(listener, build_app())
         .await
         .expect("serve axum");
@@ -77,6 +86,22 @@ mod tests {
             .await
             .expect("response");
         assert_eq!(res.status(), StatusCode::OK);
+    }
+
+    #[cfg(feature = "catalog")]
+    #[tokio::test]
+    async fn metrics_use_constant_labels_even_for_dynamic_paths() {
+        let app = build_app();
+        let req = Request::builder()
+            .uri("/api/v1/catalog/articles/never-expose-this")
+            .body(Body::empty())
+            .unwrap();
+        let response = app.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let text = metrics::scrape().await;
+        assert!(text.contains("catalog_request_duration_seconds_bucket"));
+        assert!(text.contains("code=\"404\""));
+        assert!(!text.contains("never-expose-this"));
     }
 
     #[cfg(feature = "catalog")]
